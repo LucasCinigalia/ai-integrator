@@ -201,3 +201,49 @@ class RDConversasClient:
                             message["message"] = "[ERRO NA DESCRIPTOGRAFIA]"
 
             return data
+
+    async def get_contacts(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Dict[str, Any]:
+        """
+        Busca lista de contatos.
+
+        Endpoint: GET https://api.tallos.com.br/v2/customers
+        """
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            headers = self._get_headers()
+
+            page = (offset // limit) + 1 if limit > 0 else 1
+            params: Dict[str, Any] = {"limit": limit, "page": page}
+
+            if self.customer_id:
+                params["customer_id"] = self.customer_id
+
+            response = await client.get(
+                f"{self.base_url}/customers",
+                headers=headers,
+                params=params,
+            )
+
+            if response.status_code >= 400:
+                try:
+                    body = response.text
+                    logger.error(
+                        "API Tallos retornou %s: %s",
+                        response.status_code,
+                        body[:500] if len(body) > 500 else body,
+                    )
+                except Exception:
+                    pass
+                response.raise_for_status()
+
+            customers = response.json()
+
+            if isinstance(customers, list):
+                return {"customers": customers, "total": len(customers), "limit": limit, "offset": offset}
+            if isinstance(customers, dict):
+                return {"customers": customers.get("customers", customers.get("data", [])), "total": customers.get("total", 0), "limit": limit, "offset": offset}
+
+            return {"customers": [], "total": 0, "limit": limit, "offset": offset}

@@ -8,7 +8,6 @@ from jose import jwt
 from app.core.auth import JWTManager
 from app.core.config import settings
 
-
 class TestJWTManager:
     """Testes para a classe JWTManager."""
 

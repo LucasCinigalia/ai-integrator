@@ -6,7 +6,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.dependencies import get_rd_conversas_service
-from app.models.rd_conversas_schemas import MessageContent, MessageHistoryResponse
+from app.models.rd_conversas_schemas import (
+    ContactParams,
+    ContactResponse,
+    ContactsListResponse,
+    MessageContent,
+    MessageHistoryResponse,
+)
 from main import app
 
 
@@ -25,6 +31,22 @@ class MockRDConversasService:
                     timestamp=datetime.now(timezone.utc),
                     direction="inbound",
                     status="delivered",
+                ),
+            ],
+            total=1,
+            limit=params.limit,
+            offset=params.offset,
+        )
+
+    async def get_contacts(self, params: ContactParams) -> ContactsListResponse:
+        """Retorna contatos mockados."""
+        return ContactsListResponse(
+            contacts=[
+                ContactResponse(
+                    id="contact_001",
+                    name="João Silva",
+                    phone="+5511999999999",
+                    email="joao@exemplo.com",
                 ),
             ],
             total=1,
@@ -58,6 +80,29 @@ def test_messages_history_endpoint_with_params(rd_conversas_test_client) -> None
     """Testa endpoint com parâmetros de paginação."""
     response = rd_conversas_test_client.get(
         "/v1/rd-conversas/messages/history?limit=10&offset=0"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["limit"] == 10
+    assert data["offset"] == 0
+
+
+def test_contacts_endpoint(rd_conversas_test_client) -> None:
+    """Testa endpoint de listagem de contatos."""
+    response = rd_conversas_test_client.get("/v1/rd-conversas/contacts")
+    assert response.status_code == 200
+    data = response.json()
+    assert "contacts" in data
+    assert "total" in data
+    assert data["total"] == 1
+    assert len(data["contacts"]) == 1
+    assert data["contacts"][0]["name"] == "João Silva"
+
+
+def test_contacts_endpoint_with_params(rd_conversas_test_client) -> None:
+    """Testa endpoint de contatos com parâmetros de paginação."""
+    response = rd_conversas_test_client.get(
+        "/v1/rd-conversas/contacts?limit=10&offset=0"
     )
     assert response.status_code == 200
     data = response.json()

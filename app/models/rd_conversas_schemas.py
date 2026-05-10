@@ -1,7 +1,7 @@
 """Schemas Pydantic para RD Station Conversas API."""
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -66,6 +66,60 @@ class MessageHistoryResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "messages": [],
+                "total": 0,
+                "limit": 50,
+                "offset": 0,
+            }
+        }
+    )
+
+
+class ContactParams(BaseModel):
+    """Parâmetros para listagem de contatos."""
+
+    limit: int = Field(default=50, ge=1, le=100, description="Número de contatos")
+    offset: int = Field(default=0, ge=0, description="Offset para paginação")
+
+
+class ContactResponse(BaseModel):
+    """Schema de resposta para um contato."""
+
+    id: str = Field(..., description="ID único do contato")
+    name: str = Field("", description="Nome do contato")
+    phone: str = Field(..., description="Telefone do contato")
+    email: Optional[str] = Field(None, description="Email do contato")
+    cpf: Optional[str] = Field(None, description="CPF do contato")
+    custom_fields: Optional[Dict[str, Any]] = Field(None, description="Campos personalizados")
+    created_at: Optional[datetime] = Field(None, description="Data de criação")
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "example": {
+                "id": "contact_abc123",
+                "name": "João Silva",
+                "phone": "+5511999999999",
+                "email": "joao@exemplo.com",
+                "cpf": "12345678900",
+                "custom_fields": {"origem": "site"},
+                "created_at": "2026-03-23T10:30:00Z",
+            }
+        },
+    )
+
+
+class ContactsListResponse(BaseModel):
+    """Resposta do endpoint de listagem de contatos."""
+
+    contacts: List[ContactResponse] = Field(..., description="Lista de contatos")
+    total: int = Field(..., ge=0, description="Total de contatos encontrados")
+    limit: int = Field(..., ge=1, le=100, description="Limite aplicado na busca")
+    offset: int = Field(..., ge=0, description="Offset aplicado na busca")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "contacts": [],
                 "total": 0,
                 "limit": 50,
                 "offset": 0,

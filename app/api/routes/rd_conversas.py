@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, Query
 
 from app.api.dependencies import get_rd_conversas_service
 from app.models.rd_conversas_schemas import (
+    ContactParams,
+    ContactsListResponse,
     MessageHistoryParams,
     MessageHistoryResponse,
 )
@@ -46,3 +48,19 @@ async def get_messages_history(
     )
 
     return await service.get_messages_history(params)
+
+
+@router.get(
+    "/contacts",
+    response_model=ContactsListResponse,
+    summary="Listar contatos",
+    description="Retorna lista de contatos do RD Station Conversas",
+)
+async def get_contacts(
+    limit: int = Query(default=50, ge=1, le=100, description="Número de contatos"),
+    offset: int = Query(default=0, ge=0, description="Offset para paginação"),
+    service: RDConversasService = Depends(get_rd_conversas_service),
+) -> ContactsListResponse:
+    """Endpoint para listar contatos."""
+    params = ContactParams(limit=limit, offset=offset)
+    return await service.get_contacts(params)

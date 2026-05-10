@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     port: int = Field(default=8000, description="Porta do servidor")
 
     rd_conversas_customer_id: Optional[str] = Field(
-        default="699719db91c5a05a80944390",
+        default="69d9498130b481650225f6c8",
         description="Customer ID fixo para RD Conversas (provisório enquanto extração do JWT não está correta)",
     )
 

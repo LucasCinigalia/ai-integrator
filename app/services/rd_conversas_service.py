@@ -2,10 +2,13 @@
 
 import logging
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from app.clients.rd_conversas_client import RDConversasClient
 from app.models.rd_conversas_schemas import (
+    ContactParams,
+    ContactResponse,
+    ContactsListResponse,
     MessageContent,
     MessageHistoryParams,
     MessageHistoryResponse,
@@ -52,6 +55,19 @@ def _map_api_message_to_content(msg: Dict[str, Any], index: int) -> MessageConte
     )
 
 
+def _map_api_contact_to_response(contact: Dict[str, Any]) -> ContactResponse:
+    """Mapeia contato da API Tallos para ContactResponse."""
+    return ContactResponse(
+        id=str(contact.get("id") or contact.get("_id") or ""),
+        name=str(contact.get("full_name", contact.get("name", ""))),
+        phone=str(contact.get("cel_phone", contact.get("phone", ""))),
+        email=contact.get("email"),
+        cpf=contact.get("cpf"),
+        custom_fields=contact.get("custom_fields") or contact.get("customFields"),
+        created_at=contact.get("created_at") or contact.get("createdAt"),
+    )
+
+
 class RDConversasService:
     """Service layer para RD Station Conversas."""
 
@@ -86,6 +102,35 @@ class RDConversasService:
 
         return MessageHistoryResponse(
             messages=messages,
+            total=raw_data.get("total", 0),
+            limit=raw_data.get("limit", params.limit),
+            offset=raw_data.get("offset", params.offset),
+        )
+
+    async def get_contacts(
+        self, params: ContactParams
+    ) -> ContactsListResponse:
+        """
+        Busca lista de contatos com validação e transformação.
+
+        Args:
+            params: Parâmetros de busca
+
+        Returns:
+            ContactsListResponse: Lista de contatos formatada
+        """
+        raw_data = await self.client.get_contacts(
+            limit=params.limit,
+            offset=params.offset,
+        )
+
+        contacts = [
+            _map_api_contact_to_response(c)
+            for c in raw_data.get("customers", [])
+        ]
+
+        return ContactsListResponse(
+            contacts=contacts,
             total=raw_data.get("total", 0),
             limit=raw_data.get("limit", params.limit),
             offset=raw_data.get("offset", params.offset),
