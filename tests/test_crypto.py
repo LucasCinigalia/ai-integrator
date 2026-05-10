@@ -12,9 +12,7 @@ from app.core.crypto import MessageDecryptor
 
 def _generate_test_jwk() -> str:
     """Gera JWK de teste com chave RSA válida."""
-    key = rsa.generate_private_key(
-        public_exponent=65537, key_size=2048, backend=default_backend()
-    )
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048, backend=default_backend())
     priv = key.private_numbers()
 
     def _to_b64url(n: int) -> str:

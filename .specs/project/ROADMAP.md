@@ -10,7 +10,7 @@ Este documento descreve as features planejadas e milestones do projeto.
 - [x] Cliente HTTP assíncrono (httpx)
 - [x] Gerenciamento JWT automático
 - [x] API REST com FastAPI
-- [x] Endpoints CRUD mockados (items)
+- [x] Integração RD Conversas (endpoints sob `/v1`)
 - [x] Validação com Pydantic
 - [x] Testes automatizados (pytest)
 - [x] Configuração via .env

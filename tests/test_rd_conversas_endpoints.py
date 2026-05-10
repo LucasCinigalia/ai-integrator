@@ -78,9 +78,7 @@ def test_messages_history_endpoint(rd_conversas_test_client) -> None:
 
 def test_messages_history_endpoint_with_params(rd_conversas_test_client) -> None:
     """Testa endpoint com parâmetros de paginação."""
-    response = rd_conversas_test_client.get(
-        "/v1/rd-conversas/messages/history?limit=10&offset=0"
-    )
+    response = rd_conversas_test_client.get("/v1/rd-conversas/messages/history?limit=10&offset=0")
     assert response.status_code == 200
     data = response.json()
     assert data["limit"] == 10
@@ -101,9 +99,7 @@ def test_contacts_endpoint(rd_conversas_test_client) -> None:
 
 def test_contacts_endpoint_with_params(rd_conversas_test_client) -> None:
     """Testa endpoint de contatos com parâmetros de paginação."""
-    response = rd_conversas_test_client.get(
-        "/v1/rd-conversas/contacts?limit=10&offset=0"
-    )
+    response = rd_conversas_test_client.get("/v1/rd-conversas/contacts?limit=10&offset=0")
     assert response.status_code == 200
     data = response.json()
     assert data["limit"] == 10

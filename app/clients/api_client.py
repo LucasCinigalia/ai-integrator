@@ -55,6 +55,7 @@ class ExternalAPIClient:
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
             timeout=self.timeout,
+            verify=settings.http_verify,
             headers={
                 HTTPHeaders.CONTENT_TYPE: ContentTypes.JSON,
                 HTTPHeaders.ACCEPT: ContentTypes.JSON,

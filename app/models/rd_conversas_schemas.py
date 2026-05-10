@@ -34,7 +34,9 @@ class MessageContent(BaseModel):
     id: str = Field(..., description="ID único da mensagem")
     contact_phone: str = Field(..., description="Telefone do contato")
     message: str = Field(..., description="Mensagem descriptografada")
-    encrypted_message: Optional[str] = Field(None, description="Mensagem original criptografada (JWE)")
+    encrypted_message: Optional[str] = Field(
+        None, description="Mensagem original criptografada (JWE)"
+    )
     timestamp: datetime = Field(..., description="Data e hora da mensagem")
     direction: str = Field(..., description="Direção: inbound ou outbound")
     status: Optional[str] = Field(None, description="Status da mensagem")

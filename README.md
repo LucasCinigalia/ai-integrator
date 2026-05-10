@@ -43,13 +43,14 @@ ai-integrator/
 │   ├── models/            # Schemas Pydantic
 │   │   └── schemas.py     # Modelos de dados
 │   ├── clients/           # Clientes HTTP para APIs externas
-│   │   └── api_client.py  # Cliente assíncrono com httpx
+│   │   ├── api_client.py          # Cliente genérico assíncrono (httpx)
+│   │   └── rd_conversas_client.py # Cliente RD Station Conversas / Tallos
 │   ├── services/          # Lógica de negócio
-│   │   └── item_service.py
+│   │   └── rd_conversas_service.py
 │   └── api/               # Endpoints FastAPI
 │       ├── dependencies.py
 │       └── routes/
-│           └── items.py
+│           └── rd_conversas.py
 ├── tests/                 # Testes com pytest
 │   ├── conftest.py
 │   ├── test_auth.py
@@ -136,6 +137,12 @@ DEBUG=True
 # Server Configuration
 HOST=0.0.0.0
 PORT=8000
+
+# TLS (httpx → APIs externas; útil com VPN/proxy corporativo)
+# Caminho para arquivo PEM com CAs confiáveis (ex.: CA raiz da empresa)
+HTTP_SSL_CA_BUNDLE=
+# true = validar certificados (padrão). false = desativa verificação — apenas desenvolvimento
+HTTP_SSL_VERIFY=true
 ```
 
 ## ▶️ Como Rodar
@@ -197,6 +204,22 @@ pytest --cov=app --cov-report=html
 
 ## 📡 Endpoints disponíveis
 
+### Raiz
+
+```http
+GET /
+```
+
+Retorna nome, versão, links para `/docs`, `/health`, `/metrics` e prefixo RD Conversas.
+
+### Métricas
+
+```http
+GET /metrics
+```
+
+Retorna estatísticas de uso da aplicação.
+
 ### Health check
 
 ```http
@@ -205,103 +228,9 @@ GET /health
 
 Retorna o status de saúde da aplicação.
 
-### Items
-
-#### Listar items
-
-```http
-GET /items
-```
-
-**Exemplo com curl:**
-```bash
-curl -X GET "http://localhost:8000/items"
-```
-
-#### Buscar item por ID
-
-```http
-GET /items/{item_id}
-```
-
-**Exemplo:**
-```bash
-curl -X GET "http://localhost:8000/items/550e8400-e29b-41d4-a716-446655440001"
-```
-
-#### Criar novo item
-
-```http
-POST /items
-Content-Type: application/json
-
-{
-  "name": "Novo Item",
-  "description": "Descrição do item"
-}
-```
-
-**Exemplo:**
-```bash
-curl -X POST "http://localhost:8000/items" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Notebook", "description": "Notebook Dell Inspiron"}'
-```
-
-#### Atualizar item
-
-```http
-PUT /items/{item_id}
-Content-Type: application/json
-
-{
-  "name": "Item Atualizado",
-  "description": "Nova descrição"
-}
-```
-
-**Exemplo:**
-```bash
-curl -X PUT "http://localhost:8000/items/550e8400-e29b-41d4-a716-446655440001" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Notebook Atualizado"}'
-```
-
-#### Deletar item
-
-```http
-DELETE /items/{item_id}
-```
-
-**Exemplo:**
-```bash
-curl -X DELETE "http://localhost:8000/items/550e8400-e29b-41d4-a716-446655440001"
-```
-
 ### RD Station Conversas
 
-#### Histórico de mensagens
-
-```http
-GET /api/v1/rd-conversas/messages/history
-```
-
-**Parâmetros de query:**
-- `limit` (opcional): Número de mensagens (1-100, padrão: 50)
-- `offset` (opcional): Offset para paginação (padrão: 0)
-- `contact_phone` (opcional): Filtrar por telefone
-- `start_date` (opcional): Data inicial (ISO 8601)
-- `end_date` (opcional): Data final (ISO 8601)
-
-**Exemplo:**
-```bash
-curl -X GET "http://localhost:8000/api/v1/rd-conversas/messages/history?limit=50&offset=0"
-```
-
-**Configuração necessária (.env):**
-- `API_BASE_URL`: URL da API Tallos (`https://api.tallos.com.br/v2`)
-- `API_TOKEN`: Bearer Token válido do RD Station Conversas
-- `RD_CONVERSAS_PRIVATE_KEY_PATH` (opcional): Caminho para chave JWK para descriptografia
+Rotas expostas sob **`/v1/rd-conversas`** (detalhes em `/docs`).
 
 ## 🔐 Autenticação
 
@@ -320,22 +249,10 @@ O sistema implementa gerenciamento automático de tokens JWT através da classe 
 
 ## 🎯 Próximos Passos
 
-### Integração com API Real
+### Integração RD Conversas
 
-Atualmente o projeto usa dados mockados. Para integrar com uma API real:
-
-1. Configure a `API_BASE_URL` no `.env`
-2. Atualize o `ItemService` para usar o `ExternalAPIClient`:
-
-```python
-from app.clients.api_client import ExternalAPIClient
-
-class ItemService:
-    async def get_items(self) -> List[ItemResponse]:
-        async with ExternalAPIClient() as client:
-            data = await client.get_data("/items")
-            return [ItemResponse(**item) for item in data]
-```
+1. Configure `API_BASE_URL`, `API_TOKEN` e (opcional) `RD_CONVERSAS_PRIVATE_KEY_PATH` no `.env`.
+2. Consulte a documentação oficial da API e o OpenAPI em `/docs` para paths e parâmetros.
 
 ### Melhorias Sugeridas
 

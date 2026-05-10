@@ -39,11 +39,7 @@ def _map_api_message_to_content(msg: Dict[str, Any], index: int) -> MessageConte
         ts_str = str(ts).replace("Z", "+00:00")
         timestamp = datetime.fromisoformat(ts_str)
     sent_by = msg.get("sent_by", "")
-    direction = (
-        "outbound"
-        if sent_by in ("operator", "bot")
-        else "inbound"
-    )
+    direction = "outbound" if sent_by in ("operator", "bot") else "inbound"
     return MessageContent(
         id=str(msg_id),
         contact_phone=str(contact_phone),
@@ -75,9 +71,7 @@ class RDConversasService:
         """Inicializa o service com cliente HTTP."""
         self.client = client
 
-    async def get_messages_history(
-        self, params: MessageHistoryParams
-    ) -> MessageHistoryResponse:
+    async def get_messages_history(self, params: MessageHistoryParams) -> MessageHistoryResponse:
         """
         Busca histórico de mensagens com validação e transformação.
 
@@ -107,9 +101,7 @@ class RDConversasService:
             offset=raw_data.get("offset", params.offset),
         )
 
-    async def get_contacts(
-        self, params: ContactParams
-    ) -> ContactsListResponse:
+    async def get_contacts(self, params: ContactParams) -> ContactsListResponse:
         """
         Busca lista de contatos com validação e transformação.
 
@@ -124,10 +116,7 @@ class RDConversasService:
             offset=params.offset,
         )
 
-        contacts = [
-            _map_api_contact_to_response(c)
-            for c in raw_data.get("customers", [])
-        ]
+        contacts = [_map_api_contact_to_response(c) for c in raw_data.get("customers", [])]
 
         return ContactsListResponse(
             contacts=contacts,

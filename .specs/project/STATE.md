@@ -2,7 +2,7 @@
 
 Este documento mantém o estado atual do projeto, decisões, blockers, lições aprendidas e TODOs.
 
-**Última atualização**: 2026-03-23
+**Última atualização**: 2026-05-10
 
 ---
 
@@ -14,13 +14,7 @@ Este documento mantém o estado atual do projeto, decisões, blockers, lições 
 
 ### Resumo
 
-Projeto base concluído com sucesso. Todas as features core da v0.1.0 foram implementadas:
-- Clean Architecture implementada
-- Cliente HTTP assíncrono funcional
-- Autenticação JWT com renovação automática
-- API REST com endpoints CRUD mockados
-- Testes automatizados com pytest
-- Documentação completa
+Projeto focado em integração **RD Station Conversas** (Tallos), com **Clean Architecture**, cliente HTTP assíncrono, JWT, endpoints `/v1/rd-conversas`, health e métricas.
 
 ---
 
@@ -28,7 +22,7 @@ Projeto base concluído com sucesso. Todas as features core da v0.1.0 foram impl
 
 ### Prioridade Alta
 - [ ] Criar exemplos de integração com API real (substituir mocks)
-- [ ] Adicionar variáveis de ambiente para API externa no .env.example
+- [x] Adicionar variáveis de ambiente para API externa no .env.example
 - [ ] Documentar processo de onboarding para novos desenvolvedores
 
 ### Prioridade Média
@@ -44,6 +38,30 @@ Projeto base concluído com sucesso. Todas as features core da v0.1.0 foram impl
 ---
 
 ## 🧠 Decisões Arquiteturais
+
+### [2026-05-10] Remoção do domínio de exemplo `items`
+
+**Contexto**: CRUD de `items` era template genérico; o produto útil é RD Conversas + health/métricas.
+
+**Decisão**: Removidos `routes/items`, `ItemService`, schemas `Item*`, dependências e testes associados. Mantidos `ExternalAPIClient` (camada reutilizável) e testes `test_client.py`.
+
+**Consequências**:
+- ✅ Superfície da API alinhada ao escopo real
+- ⚠️ Documentação em `.specs/codebase/*` pode ainda citar `items` até revisão gradual
+
+---
+
+### [2026-05-10] TLS configurável para clientes httpx (ambiente corporativo)
+
+**Contexto**: Notebooks com VPN/firewall e inspeção SSL exigem confiar em CA corporativa ou, em último caso, desativar verificação só em dev.
+
+**Decisão**: Novas variáveis `HTTP_SSL_VERIFY` e `HTTP_SSL_CA_BUNDLE` em `Settings`, propriedade `http_verify` (valor do parâmetro `verify` do httpx), aplicada em `ExternalAPIClient` e `RDConversasClient`.
+
+**Consequências**:
+- ✅ Integração com proxy SSL sem alterar código
+- ⚠️ `HTTP_SSL_VERIFY=false` é inseguro — apenas desenvolvimento
+
+---
 
 ### [2026-03-22] Clean Architecture com 5 Camadas
 
@@ -151,7 +169,7 @@ Nenhum blocker ativo no momento.
 **Resolução**: Decidido espelhar estrutura de `app/` para facilitar localização.
 - `tests/test_auth.py` → testa `app/core/auth.py`
 - `tests/test_client.py` → testa `app/clients/api_client.py`
-- `tests/test_endpoints.py` → testa `app/api/routes/items.py`
+- `tests/test_endpoints.py` → testa `GET /`, `/health`, `/metrics`
 
 ---
 
