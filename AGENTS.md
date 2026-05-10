@@ -311,7 +311,7 @@ tests/
 ├── conftest.py          # Fixtures compartilhadas
 ├── test_auth.py         # Testa app/core/auth.py
 ├── test_client.py       # Testa app/clients/api_client.py
-└── test_endpoints.py    # Testa app/api/routes/items.py
+└── test_endpoints.py    # Testa GET /, /health, /metrics
 ```
 
 ### Nomenclatura
@@ -462,7 +462,7 @@ git commit -m "refactor: extrai lógica de autenticação para JWTManager"
 
 ### 🟠 Atenção: Modificar com Testes
 
-#### 4. `app/api/routes/items.py` (Endpoints)
+#### 4. `app/api/routes/rd_conversas.py` (Endpoints RD Conversas)
 
 **Cuidados**:
 - ✅ Manter validação Pydantic

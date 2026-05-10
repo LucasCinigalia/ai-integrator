@@ -7,6 +7,7 @@ import pytest
 
 from app.clients.api_client import ExternalAPIClient
 from app.core.constants import HTTPHeaders
+from app.core.exceptions import ExternalAPIError
 
 
 class TestExternalAPIClient:
@@ -120,7 +121,7 @@ class TestExternalAPIClient:
             mock_get.return_value = mock_response
 
             async with ExternalAPIClient() as client:
-                with pytest.raises(httpx.HTTPStatusError):
+                with pytest.raises(ExternalAPIError):
                     await client.get_data("/items/999")
 
     @pytest.mark.asyncio

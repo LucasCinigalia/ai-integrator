@@ -6,59 +6,6 @@ from typing import Optional
 from pydantic import BaseModel, Field, ConfigDict
 
 
-class ItemBase(BaseModel):
-    """Schema base para Item com campos comuns."""
-
-    name: str = Field(..., min_length=1, max_length=100, description="Nome do item")
-    description: Optional[str] = Field(None, max_length=500, description="Descrição do item")
-
-
-class ItemCreate(ItemBase):
-    """Schema para criação de Item via POST."""
-
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {"name": "Item Exemplo", "description": "Descrição do item exemplo"}
-        }
-    )
-
-
-class ItemUpdate(BaseModel):
-    """
-    Schema para atualização de Item via PUT.
-
-    Todos os campos são opcionais para permitir atualização parcial.
-    """
-
-    name: Optional[str] = Field(None, min_length=1, max_length=100, description="Nome do item")
-    description: Optional[str] = Field(None, max_length=500, description="Descrição do item")
-
-    model_config = ConfigDict(
-        json_schema_extra={"example": {"name": "Item Atualizado", "description": "Nova descrição"}}
-    )
-
-
-class ItemResponse(ItemBase):
-    """Schema para resposta de Item."""
-
-    id: str = Field(..., description="ID único do item")
-    created_at: datetime = Field(..., description="Data e hora de criação")
-    updated_at: Optional[datetime] = Field(None, description="Data e hora da última atualização")
-
-    model_config = ConfigDict(
-        from_attributes=True,
-        json_schema_extra={
-            "example": {
-                "id": "550e8400-e29b-41d4-a716-446655440000",
-                "name": "Item Exemplo",
-                "description": "Descrição do item exemplo",
-                "created_at": "2024-03-22T10:30:00Z",
-                "updated_at": "2024-03-22T11:00:00Z",
-            }
-        },
-    )
-
-
 class TokenResponse(BaseModel):
     """Schema para resposta de token JWT."""
 
@@ -86,8 +33,8 @@ class ErrorResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "error": "Item não encontrado",
-                "detail": "O item com ID especificado não existe",
+                "error": "Recurso não encontrado",
+                "detail": "O recurso solicitado não existe",
             }
         }
     )

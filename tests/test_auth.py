@@ -8,6 +8,18 @@ from jose import jwt
 from app.core.auth import JWTManager
 from app.core.config import settings
 
+
+@pytest.fixture(autouse=True)
+def jwt_tests_ignore_env_api_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Garante que testes de JWTManager não usem API_TOKEN do .env.
+
+    Com API_TOKEN definido, get_current_token retorna token externo e não
+    popula _current_token; validate_token falha pois a assinatura não é JWT_SECRET.
+    """
+    monkeypatch.setattr(settings, "api_token", None)
+
+
 class TestJWTManager:
     """Testes para a classe JWTManager."""
 

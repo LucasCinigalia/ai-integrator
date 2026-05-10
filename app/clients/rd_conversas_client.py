@@ -23,14 +23,11 @@ class RDConversasClient:
         self.bearer_token = settings.api_token
 
         if not self.bearer_token:
-            raise ValueError(
-                "Bearer token não configurado (API_TOKEN no .env)"
-            )
+            raise ValueError("Bearer token não configurado (API_TOKEN no .env)")
 
         # Provisório: usa customer_id fixo da config (extração do JWT com problemas)
         self.customer_id = (
-            settings.rd_conversas_customer_id
-            or self._extract_customer_id_from_token()
+            settings.rd_conversas_customer_id or self._extract_customer_id_from_token()
         )
         logger.info(
             "RDConversasClient inicializado com customer_id: %s",
@@ -38,18 +35,13 @@ class RDConversasClient:
         )
 
         private_key_jwk = settings.rd_conversas_private_key_jwk
-        self.decryptor = (
-            MessageDecryptor(private_key_jwk)
-            if private_key_jwk
-            else None
-        )
+        self.decryptor = MessageDecryptor(private_key_jwk) if private_key_jwk else None
 
         if not self.decryptor:
-            logger.warning(
-                "Descriptografia desabilitada: chave JWK não encontrada"
-            )
+            logger.warning("Descriptografia desabilitada: chave JWK não encontrada")
 
         self.timeout = settings.api_timeout
+        self._http_verify: bool | str = settings.http_verify
 
     def _extract_customer_id_from_token(self) -> Optional[str]:
         """
@@ -60,21 +52,14 @@ class RDConversasClient:
         """
         logger.info("Iniciando extração de customer_id do JWT...")
         try:
-            payload = jwt.decode(
-                self.bearer_token,
-                key="",
-                options={"verify_signature": False}
-            )
+            payload = jwt.decode(self.bearer_token, key="", options={"verify_signature": False})
             logger.info("JWT decodificado com sucesso. Payload keys: %s", list(payload.keys()))
             customer_id = payload.get("company")
             if customer_id:
                 logger.info("Customer ID extraído do JWT: %s", customer_id)
                 return customer_id
             else:
-                logger.warning(
-                    "Campo 'company' não encontrado no JWT payload: %s",
-                    payload
-                )
+                logger.warning("Campo 'company' não encontrado no JWT payload: %s", payload)
                 return None
         except Exception as e:
             logger.error("Erro ao decodificar JWT: %s", e, exc_info=True)
@@ -101,7 +86,10 @@ class RDConversasClient:
 
         Endpoint: GET https://api.tallos.com.br/v2/messages/history
         """
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
+        async with httpx.AsyncClient(
+            timeout=self.timeout,
+            verify=self._http_verify,
+        ) as client:
             headers = self._get_headers()
 
             # API Tallos usa page (1-based) e limit, não offset
@@ -147,9 +135,7 @@ class RDConversasClient:
                         if isinstance(decrypted, list):
                             data["messages"] = decrypted
                         elif isinstance(decrypted, dict):
-                            data["messages"] = decrypted.get(
-                                "messages", decrypted.get("data", [])
-                            )
+                            data["messages"] = decrypted.get("messages", decrypted.get("data", []))
                         elif isinstance(decrypted, str):
                             parsed = json.loads(decrypted)
                             data["messages"] = (
@@ -162,17 +148,13 @@ class RDConversasClient:
                         else:
                             data["messages"] = []
                     except (ValueError, json.JSONDecodeError) as e:
-                        logger.warning(
-                            "Falha ao descriptografar payload messages: %s", e
-                        )
+                        logger.warning("Falha ao descriptografar payload messages: %s", e)
                         data["messages"] = []
                 else:
                     try:
                         data["messages"] = json.loads(raw_messages)
                     except json.JSONDecodeError:
-                        logger.warning(
-                            "messages é JWE mas chave privada não configurada"
-                        )
+                        logger.warning("messages é JWE mas chave privada não configurada")
                         data["messages"] = []
             elif isinstance(raw_messages, str) and not raw_messages.strip():
                 data["messages"] = []
@@ -183,13 +165,9 @@ class RDConversasClient:
                 for message in data["messages"]:
                     if "encrypted_message" in message:
                         try:
-                            decrypted = self.decryptor.decrypt_message(
-                                message["encrypted_message"]
-                            )
+                            decrypted = self.decryptor.decrypt_message(message["encrypted_message"])
                             message["message"] = (
-                                decrypted
-                                if isinstance(decrypted, str)
-                                else json.dumps(decrypted)
+                                decrypted if isinstance(decrypted, str) else json.dumps(decrypted)
                             )
                         except ValueError as e:
                             msg_id = message.get("id", "?")
@@ -212,7 +190,10 @@ class RDConversasClient:
 
         Endpoint: GET https://api.tallos.com.br/v2/customers
         """
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
+        async with httpx.AsyncClient(
+            timeout=self.timeout,
+            verify=self._http_verify,
+        ) as client:
             headers = self._get_headers()
 
             page = (offset // limit) + 1 if limit > 0 else 1
@@ -242,8 +223,18 @@ class RDConversasClient:
             customers = response.json()
 
             if isinstance(customers, list):
-                return {"customers": customers, "total": len(customers), "limit": limit, "offset": offset}
+                return {
+                    "customers": customers,
+                    "total": len(customers),
+                    "limit": limit,
+                    "offset": offset,
+                }
             if isinstance(customers, dict):
-                return {"customers": customers.get("customers", customers.get("data", [])), "total": customers.get("total", 0), "limit": limit, "offset": offset}
+                return {
+                    "customers": customers.get("customers", customers.get("data", [])),
+                    "total": customers.get("total", 0),
+                    "limit": limit,
+                    "offset": offset,
+                }
 
             return {"customers": [], "total": 0, "limit": limit, "offset": offset}

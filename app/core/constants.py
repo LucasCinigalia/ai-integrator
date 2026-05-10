@@ -20,7 +20,6 @@ class HTTPStatus(int, Enum):
 class ErrorMessages:
     """Mensagens de erro padrão."""
 
-    ITEM_NOT_FOUND = "Item não encontrado"
     INVALID_TOKEN = "Token inválido ou expirado"
     AUTHENTICATION_FAILED = "Falha na autenticação"
     EXTERNAL_API_ERROR = "Erro ao comunicar com API externa"

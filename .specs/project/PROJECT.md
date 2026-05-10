@@ -24,7 +24,7 @@ Fornecer uma base sólida e bem arquitetada para aplicações Python que consome
 
 - ✅ Cliente HTTP assíncrono para APIs externas
 - ✅ Autenticação JWT com renovação automática de tokens
-- ✅ API REST com FastAPI (endpoints CRUD)
+- ✅ API REST com FastAPI (RD Conversas + health + métricas)
 - ✅ Validação de dados com Pydantic
 - ✅ Testes automatizados (pytest)
 - ✅ Configuração via variáveis de ambiente

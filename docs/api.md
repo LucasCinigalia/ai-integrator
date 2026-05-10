@@ -14,7 +14,7 @@ Documentação dos endpoints REST expostos pelo API Integrator.
 GET /
 ```
 
-Retorna informações básicas (nome, versão, status e links para docs e health).
+Retorna informações básicas (nome, versão, status e links para docs, health, métricas e prefixo RD Conversas).
 
 ### Health check
 
@@ -24,50 +24,20 @@ GET /health
 
 Retorna o status de saúde da aplicação.
 
-## Items
-
-### Listar items
+### Métricas
 
 ```http
-GET /items
+GET /metrics
 ```
 
-### Buscar item por ID
+Retorna estatísticas de uso da aplicação (ver `app/core/metrics.py`).
 
-```http
-GET /items/{item_id}
-```
+## RD Station Conversas
 
-### Criar item
-
-```http
-POST /items
-Content-Type: application/json
-
-{
-  "name": "Nome do item",
-  "description": "Descrição opcional"
-}
-```
-
-### Atualizar item
-
-```http
-PUT /items/{item_id}
-Content-Type: application/json
-
-{
-  "name": "Nome atualizado",
-  "description": "Nova descrição"
-}
-```
-
-### Deletar item
-
-```http
-DELETE /items/{item_id}
-```
+Rotas sob o prefixo **`/v1`** (ex.: `/v1/rd-conversas/messages/history`). Detalhes e modelos no **Swagger** em `/docs` ou em `.specs/features/` conforme a feature.
 
 ## Autenticação
 
-O cliente HTTP interno usa JWT automático via `JWTManager`. Tokens são gerados, validados e renovados automaticamente nas requisições à API externa.
+O cliente HTTP interno (`RDConversasClient` / configuração Tallos) usa o token configurado em `API_TOKEN` e, quando aplicável, JWT/chaves conforme documentação da API externa.
+
+O `ExternalAPIClient` (camada genérica) usa JWT automático via `JWTManager` para requisições à `API_BASE_URL`, quando utilizado em integrações futuras.

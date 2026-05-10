@@ -13,7 +13,7 @@ from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import items, rd_conversas
+from app.api.routes import rd_conversas
 from app.core.config import settings
 from app.core.metrics import metrics
 from app.models.schemas import HealthResponse
@@ -58,8 +58,9 @@ app = FastAPI(
     
     ## Endpoints Disponíveis
     
-    * **Items**: CRUD completo para gerenciamento de items
-    * **Health**: Verificação de saúde da aplicação
+    * **RD Conversas**: integração com histórico de mensagens e contatos (prefixo `/v1`)
+    * **Health**: verificação de saúde da aplicação (`/health`)
+    * **Métricas**: estatísticas de uso (`/metrics`)
     """,
     docs_url="/docs",
     redoc_url="/redoc",
@@ -75,7 +76,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(items.router)
 app.include_router(rd_conversas.router, prefix="/v1")
 
 
@@ -98,6 +98,8 @@ async def root() -> dict:
         "status": "running",
         "docs": "/docs",
         "health": "/health",
+        "metrics": "/metrics",
+        "rd_conversas": "/v1/rd-conversas",
     }
 
 

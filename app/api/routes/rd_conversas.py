@@ -26,12 +26,8 @@ router = APIRouter(prefix="/rd-conversas", tags=["RD Conversas"])
 async def get_messages_history(
     limit: int = Query(default=50, ge=1, le=100, description="Número de mensagens"),
     offset: int = Query(default=0, ge=0, description="Offset para paginação"),
-    contact_phone: Optional[str] = Query(
-        default=None, description="Filtrar por telefone"
-    ),
-    start_date: Optional[datetime] = Query(
-        default=None, description="Data inicial"
-    ),
+    contact_phone: Optional[str] = Query(default=None, description="Filtrar por telefone"),
+    start_date: Optional[datetime] = Query(default=None, description="Data inicial"),
     end_date: Optional[datetime] = Query(default=None, description="Data final"),
     service: RDConversasService = Depends(get_rd_conversas_service),
 ) -> MessageHistoryResponse:
